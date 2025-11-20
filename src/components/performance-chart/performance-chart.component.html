@@ -1,0 +1,76 @@
+
+<div class="bg-base-200 rounded-xl shadow-lg p-6 text-white h-full flex flex-col">
+  <div class="flex items-center justify-between mb-4 flex-shrink-0">
+    <h3 class="text-xl font-semibold text-white">New Leads Acquisition</h3>
+     <p class="text-sm text-gray-400">Last {{ monthsToShow() }} Months</p>
+  </div>
+  @if(chartData(); as data) {
+    <div class="flex-grow pr-4">
+      <svg class="w-full h-full" aria-labelledby="title" role="img">
+        <title id="title">Bar chart showing new leads per month</title>
+        <defs>
+          <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4f46e5" />
+            <stop offset="100%" stop-color="#3730a3" />
+          </linearGradient>
+           <linearGradient id="barGradientHover" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6366f1" />
+            <stop offset="100%" stop-color="#4f46e5" />
+          </linearGradient>
+        </defs>
+        <g class="chart-grid">
+          @for(i of [0,1,2,3,4]; track i) {
+            <g>
+              <line 
+                [attr.x1]="0" 
+                [attr.y1]="(i / 4) * 100 + '%'" 
+                [attr.x2]="'100%'" 
+                [attr.y2]="(i / 4) * 100 + '%'" 
+                class="stroke-base-300"
+                stroke-width="1"
+                 />
+              <text 
+                [attr.x]="0" 
+                [attr.y]="(i / 4) * 100 + '%'"
+                dy="-4"
+                fill="rgba(156, 163, 175, 1)" 
+                font-size="12"
+                text-anchor="start">
+                {{ data.maxValue * (1 - i/4) | number:'1.0-0' }}
+              </text>
+            </g>
+          }
+        </g>
+        <g class="chart-bars">
+           @for(value of data.values; track $index) {
+            <g [attr.transform]="'translate(' + ($index * (100 / data.values.length)) + ', 0)'">
+              <rect 
+                x="10%"
+                [attr.y]="(1 - (value / data.maxValue)) * 100 + '%'"
+                width="80%"
+                [attr.height]="(value / data.maxValue) * 100 + '%'"
+                rx="4"
+                class="fill-[url(#barGradient)] hover:fill-[url(#barGradientHover)] transition-all duration-200 cursor-pointer" >
+                 <title>Leads: {{ value }}</title>
+              </rect>
+            </g>
+           }
+        </g>
+         <g class="chart-labels">
+          @for(label of data.labels; track $index) {
+            <text 
+              [attr.x]="$index * (100 / data.labels.length) + (50 / data.labels.length) + '%'"
+              y="100%"
+              dy="16"
+              text-anchor="middle"
+              fill="#d1d5db"
+              font-size="12"
+              font-weight="500">
+              {{label}}
+            </text>
+          }
+        </g>
+      </svg>
+    </div>
+  }
+</div>

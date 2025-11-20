@@ -1,0 +1,31 @@
+
+<div class="bg-base-200 rounded-xl shadow-lg p-6 text-white h-full flex flex-col">
+  <h3 class="text-xl font-semibold text-white mb-6">Lead Conversion Funnel</h3>
+  <div class="flex-grow flex flex-col items-center justify-center space-y-2">
+    @if(funnelData().length > 0) {
+      @for (stage of funnelData(); track stage.name; let i = $index) {
+        @if (i > 0) {
+          <div class="text-center text-gray-400 my-1">
+             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 mx-auto text-gray-600">
+              <path fill-rule="evenodd" d="M10 15.5a.75.75 0 0 1-.75-.75V6.56L7.03 8.78a.75.75 0 1 1-1.06-1.06l3.25-3.25a.75.75 0 0 1 1.06 0l3.25 3.25a.75.75 0 1 1-1.06 1.06L10.75 6.56V14.75a.75.75 0 0 1-.75.75Z" clip-rule="evenodd" />
+            </svg>
+            <span class="text-xs font-semibold bg-base-300 px-2 py-0.5 rounded-full">{{ (stage.conversionRate ?? 0) * 100 | number:'1.0-0' }}% Conversion</span>
+          </div>
+        }
+
+        <div 
+          class="w-full h-20 rounded-lg flex flex-col items-center justify-center text-center p-2 transition-all duration-500 ease-in-out shadow-md border-l-4"
+          [class]="stage.color"
+          [class.border-yellow-400]="i === 0"
+          [class.border-blue-400]="i === 1"
+          [class.border-green-400]="i === 2"
+          >
+          <span class="font-bold text-2xl">{{ stage.count }}</span>
+          <span class="text-sm font-medium leading-tight">{{ stage.name }}</span>
+        </div>
+      }
+    } @else {
+      <p class="text-sm text-gray-400 text-center py-4">No data to display in the funnel.</p>
+    }
+  </div>
+</div>

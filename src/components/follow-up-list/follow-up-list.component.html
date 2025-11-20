@@ -1,0 +1,107 @@
+<div class="flex flex-col flex-grow">
+  <!-- Join Activity Section -->
+  <div>
+    <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4">Join Activity</h3>
+     <div class="flex gap-x-2 mb-3">
+        <select (change)="onMonthChange($event)" [value]="selectedMonth()" class="block w-full rounded-md border-0 bg-base-300 py-1.5 px-2 text-white focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm text-xs">
+            @for(month of months; track month.value) {
+                <option [value]="month.value">{{ month.name }}</option>
+            }
+        </select>
+        <select (change)="onYearChange($event)" [value]="selectedYear()" class="block w-full rounded-md border-0 bg-base-300 py-1.5 px-2 text-white focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm text-xs">
+            @for(year of years(); track year) {
+                <option [value]="year">{{ year }}</option>
+            }
+        </select>
+    </div>
+    <div class="grid grid-cols-7 gap-1">
+      @for(day of ['S', 'M', 'T', 'W', 'T', 'F', 'S']; track day) {
+        <div class="text-center text-xs text-gray-400 font-bold">{{ day }}</div>
+      }
+
+      @for(day of activityDays(); track $index) {
+        @if(day) {
+          <button 
+              (click)="selectDate(day)"
+              [disabled]="day.events.length === 0"
+              class="relative flex-1 flex flex-col items-center justify-center p-1 h-12 rounded-md transition-colors border-2 border-transparent"
+              [class.bg-base-300]="day.events.length === 0"
+              [class.bg-primary/80]="day.events.length > 0"
+              [class.hover:bg-primary]="day.events.length > 0"
+              [class.border-secondary]="selectedDate() && selectedDate()!.getTime() === day.date.getTime()"
+              [class.text-gray-500]="day.events.length === 0"
+              [class.text-white]="day.events.length > 0"
+              [class.cursor-not-allowed]="day.events.length === 0"
+              >
+              <span class="text-sm font-bold">{{ day.date.getDate() }}</span>
+              @if(day.events.length > 0) {
+                   <span class="absolute -top-1 -right-1 h-4 w-4 bg-secondary text-white text-[10px] leading-none rounded-full flex items-center justify-center border-2 border-base-200">
+                      {{ day.events.length }}
+                  </span>
+              }
+          </button>
+        } @else {
+          <div></div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Selected Date Clients List -->
+  @if(clientsForSelectedDate().length > 0 && selectedDate(); as date) {
+    <div class="mt-4 bg-base-300/50 p-3 rounded-md">
+       <div class="flex items-center justify-between mb-2">
+          <h4 class="text-sm font-medium text-secondary">Joined on {{ date | date:'mediumDate' }}</h4>
+          <button (click)="clearSelectedDate()" class="text-gray-500 hover:text-white text-xl leading-none">&times;</button>
+       </div>
+        <ul class="space-y-1.5 max-h-32 overflow-y-auto">
+          @for (client of clientsForSelectedDate(); track client.id) {
+            <li class="font-medium text-sm text-gray-300 hover:text-white">{{ client.name }}</li>
+          }
+        </ul>
+    </div>
+  }
+
+  <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-4 mt-6">Follow-ups</h3>
+  <div class="space-y-5 overflow-y-auto pr-2 -mr-2 flex-grow">
+    <!-- Overdue Section -->
+    @if (overdue().length > 0) {
+      <div>
+        <h4 class="text-sm font-medium text-red-400 mb-2">Overdue ({{ overdue().length }})</h4>
+        <ul class="space-y-2">
+          @for (client of overdue(); track client.id) {
+            <li class="bg-base-300/50 p-3 rounded-md border-l-4 border-red-500">
+              <p class="font-medium text-sm text-white">{{ client.name }}</p>
+              <p class="text-xs text-red-300">{{ client.nextFollowUp | date:'longDate' }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <!-- Today's Section -->
+    @if (today().length > 0) {
+      <div>
+        <h4 class="text-sm font-medium text-green-400 mb-2">Today ({{ today().length }})</h4>
+        <ul class="space-y-2">
+          @for (client of today(); track client.id) {
+            <li class="bg-base-300/50 p-3 rounded-md border-l-4 border-green-500">
+              <p class="font-medium text-sm text-white">{{ client.name }}</p>
+              <p class="text-xs text-gray-400">{{ client.phone }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (overdue().length === 0 && today().length === 0) {
+        <div class="flex flex-col items-center justify-center text-center h-full text-gray-500 pt-10">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 mb-2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+          <p class="text-sm font-medium">All caught up!</p>
+          <p class="text-xs">No follow-ups scheduled.</p>
+        </div>
+    }
+  </div>
+</div>

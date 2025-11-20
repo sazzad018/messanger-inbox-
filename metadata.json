@@ -1,0 +1,5 @@
+{
+  "name": "Client Lead Dashboard",
+  "description": "A dashboard to manage client leads, filter their information, and download specific data. It provides an at-a-glance overview of lead statuses and contact information availability.",
+  "requestFramePermissions": []
+}

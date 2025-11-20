@@ -1,0 +1,178 @@
+<div class="bg-base-200 rounded-xl shadow-lg overflow-hidden h-full flex flex-col">
+  <div class="p-4 sm:p-6">
+    <h3 class="text-xl font-semibold text-white">Client Database</h3>
+    <p class="text-sm text-gray-400 mt-1">Total matching clients: {{ totalItems() }}</p>
+  </div>
+  <div class="overflow-x-auto flex-grow">
+    <table class="min-w-full divide-y divide-base-300">
+      <thead class="bg-base-300/50">
+        <tr>
+          <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-white sm:pl-6">
+            <button (click)="sortData('name')" class="flex items-center gap-x-1 group transition-colors hover:text-primary">
+              Name
+              @if (sortColumn() === 'name') {
+                <span class="text-primary">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+              } @else {
+                <span class="text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">▲</span>
+              }
+            </button>
+          </th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Contact Info</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Summary</th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">
+             <button (click)="sortData('status')" class="flex items-center gap-x-1 group transition-colors hover:text-primary">
+              Status
+              @if (sortColumn() === 'status') {
+                <span class="text-primary">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+              } @else {
+                 <span class="text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">▲</span>
+              }
+            </button>
+          </th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">
+             <button (click)="sortData('leadSource')" class="flex items-center gap-x-1 group transition-colors hover:text-primary">
+              Source
+              @if (sortColumn() === 'leadSource') {
+                <span class="text-primary">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+              } @else {
+                 <span class="text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">▲</span>
+              }
+            </button>
+          </th>
+          <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">
+            <button (click)="sortData('joinedDate')" class="flex items-center gap-x-1 group transition-colors hover:text-primary">
+              Joined Date
+              @if (sortColumn() === 'joinedDate') {
+                <span class="text-primary">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+              } @else {
+                 <span class="text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">▲</span>
+              }
+            </button>
+          </th>
+          <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+            <span class="sr-only">Actions</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-base-300">
+        @if (sortedClients().length > 0) {
+          @for (client of sortedClients(); track client.id) {
+            <tr class="hover:bg-base-300/40 transition-colors duration-200">
+              <td class="py-4 pl-4 pr-3 text-sm sm:pl-6">
+                <div class="flex items-center gap-x-4">
+                  <!-- Avatar Placeholder -->
+                  <div class="h-10 w-10 flex-shrink-0 rounded-full bg-base-300 flex items-center justify-center">
+                      <span class="text-base font-medium text-white">{{ client.name.charAt(0) }}</span>
+                  </div>
+                  <div>
+                     <div class="font-medium text-white">{{ client.name }}</div>
+                     @if (client.tags.length > 0) {
+                      <div class="flex items-center flex-wrap gap-1 mt-1">
+                        @for(tag of client.tags; track tag) {
+                           <span 
+                            class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium text-white/80"
+                            [style.background-color]="getTagColor(tag) + '4D'" 
+                            [style.outline]="'1px solid ' + getTagColor(tag) + '80'"
+                            >
+                            {{tag}}
+                          </span>
+                        }
+                      </div>
+                     }
+                   </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-400">
+                <div class="flex items-center gap-x-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-500"><path d="M2.5 3A1.5 1.5 0 0 0 1 4.5v.785c0 .442.358.8.8.8h.45a.4.4 0 0 1 .398.29l.825 2.474a.4.4 0 0 1-.097.423l-.689.69a.4.4 0 0 0-.05.566l2.122 3.674a.4.4 0 0 0 .565-.05l.69-.689a.4.4 0 0 1 .423-.097l2.474.825a.4.4 0 0 1 .29.398v.45c0 .442.358.8.8.8h.786A1.5 1.5 0 0 0 13 12.5v-9A1.5 1.5 0 0 0 11.5 2h-9Z" /></svg>
+                  <span>{{ client.phone }}</span>
+                </div>
+                @if (client.website) {
+                  <a [href]="client.website" target="_blank" class="flex items-center gap-x-2 text-gray-400 hover:text-teal-400 text-xs transition-colors group">
+                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-500 group-hover:text-teal-400 transition-colors"><path d="M8.574.557a.75.75 0 0 0-1.148 0L.557 7.426a.75.75 0 0 0 0 1.148l6.87 6.87a.75.75 0 0 0 1.147 0l6.87-6.87a.75.75 0 0 0 0-1.148L8.574.557ZM2.5 8a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z" /></svg>
+                    <span class="truncate max-w-xs">{{ client.website.replace('https://', '') }}</span>
+                  </a>
+                }
+              </td>
+              <td class="px-3 py-4 text-sm text-gray-400">
+                @if (client.conversationSummary) {
+                  <div class="relative flex items-center justify-center group">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5 text-gray-500 cursor-pointer">
+                      <path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A.75.75 0 0 0 10 12.5a.75.75 0 0 0 .75-.75v-.105a.75.75 0 0 0-.75-.75H9Z" clip-rule="evenodd" />
+                    </svg>
+                    <div class="absolute bottom-full mb-2 w-72 p-3 bg-base-300 text-white text-xs rounded-lg shadow-xl invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-300 z-10 border border-base-100">
+                      <h4 class="font-bold text-sm mb-1">Conversation Summary</h4>
+                      <p class="whitespace-pre-wrap">{{ client.conversationSummary }}</p>
+                       <div class="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-x-8 border-x-transparent border-t-8 border-t-base-300"></div>
+                    </div>
+                  </div>
+                }
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-300">
+                <div class="flex items-center gap-x-2">
+                   <span class="h-2.5 w-2.5 rounded-full" [class]="getStatusDotClass(client.status)"></span>
+                   <select 
+                      [ngModel]="client.status"
+                      (ngModelChange)="onStatusChange($event, client)"
+                      class="w-full cursor-pointer appearance-none bg-transparent border-0 focus:outline-none focus:ring-1 focus:ring-primary rounded-md p-1 -m-1"
+                      [class]="getStatusTextColor(client.status)">
+                      @for(status of statuses; track status) {
+                        <option [value]="status" class="bg-base-300 text-white">{{ status }}</option>
+                      }
+                  </select>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-300">
+                 <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset" [class]="getSourceClass(client.leadSource)">
+                  {{ client.leadSource }}
+                </span>
+              </td>
+               <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-400">{{ client.joinedDate | date:'mediumDate' }}</td>
+              <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                 <button (click)="viewDetails.emit(client)" class="p-2 text-gray-400 hover:text-primary rounded-md transition-colors hover:bg-primary/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M7.5 5a2.5 2.5 0 0 0-4.965 1.033.75.75 0 0 0 1.43.433A1 1 0 1 1 5.5 8.5H7.5v-1a.5.5 0 0 1 .5-.5a2.5 2.5 0 0 0 5 0a.5.5 0 0 1 .5.5v1h2a1 1 0 1 1 0 2h-2a1 1 0 1 1 0-2h-2v1a.5.5 0 0 1-.5.5a2.5 2.5 0 0 0-5 0A.5.5 0 0 1 7.5 12v-1H5.5a2.5 2.5 0 0 0-2.06 3.965.75.75 0 0 0 1.43-.433A1 1 0 1 1 6.5 13H7.5v1a.5.5 0 0 1 .5.5a2.5 2.5 0 0 0 5 0a.5.5 0 0 1 .5-.5v-1h2a2.5 2.5 0 0 0 0-5h-2a2.5 2.5 0 0 0-5 0Z" clip-rule="evenodd" /></svg>
+                 </button>
+              </td>
+            </tr>
+          }
+        } @else {
+          <tr>
+            <td colspan="7" class="text-center py-20 px-6">
+              <div class="flex flex-col items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 text-gray-600 mb-3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <p class="font-semibold text-white text-lg">No Clients Found</p>
+                <p class="text-sm text-gray-400 mt-1">Try adjusting your search or filter criteria.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPages() > 1) {
+    <div class="p-4 border-t border-base-300 flex items-center justify-between">
+      <div>
+        <p class="text-sm text-gray-400">
+          {{ paginationSummary() }}
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-x-2">
+         <span class="text-sm text-gray-400">Page {{ currentPage() }} of {{ totalPages() }}</span>
+        <button 
+          (click)="goToPreviousPage()"
+          [disabled]="currentPage() === 1"
+          class="p-2 text-gray-400 rounded-md hover:bg-base-300 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 0 1 0 1.06L9.06 10l3.73 3.71a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd" /></svg>
+        </button>
+        <button 
+          (click)="goToNextPage()"
+          [disabled]="currentPage() === totalPages()"
+          class="p-2 text-gray-400 rounded-md hover:bg-base-300 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 0-1.06L10.94 10 7.21 6.29a.75.75 0 1 1 1.06-1.06l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd" /></svg>
+        </button>
+      </div>
+    </div>
+  }
+</div>
